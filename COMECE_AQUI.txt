@@ -1,48 +1,45 @@
-OFICINA DE JOGOS + MCP 1.3 — HTML PARA NETLIFY E SERVIDOR PARA RENDER
+OFICINA DE JOGOS — VERSÃO 2.0 CLOUD
 
-ESTE PACOTE TEM:
-- Oficina_OficinaAI_MCP_1.3.html: arquivo atualizado da Oficina para publicar no Netlify.
-- oficina-mcp-server/: servidor MCP remoto (HTTP + WebSocket seguro quando servido por HTTPS).
-- render.yaml: configuração inicial de deploy no Render.
+O QUE MUDA
+- A Oficina continua hospedada no Netlify (index.html).
+- O servidor MCP continua no Render.
+- O projeto passa a ter uma cópia persistente no GitHub.
+- Quando a Oficina conecta, baixa o projeto da nuvem.
+- Quando o projeto é salvo no editor, envia a cópia atualizada para o GitHub.
+- Com o editor fechado, o Claude pode ler e alterar a cópia na nuvem pelas ferramentas MCP.
+- Ao abrir e conectar a Oficina novamente, ela baixa as alterações feitas pelo Claude.
 
-IMPORTANTE: Netlify hospeda o HTML; não hospeda este processo Node persistente. O servidor MCP deve ser publicado separadamente no Render ou em outro host Node. Não há como gerar o domínio do servidor sem criar o serviço na conta de hospedagem do usuário.
+ATENÇÃO
+Esta é uma versão nova de código, ainda precisa ser publicada no repositório e configurada no Render/Netlify antes de funcionar. Não substitua nada até seguir as etapas orientadas no chat.
 
-1) ATUALIZAR NETLIFY
-- Abra o painel do seu site no Netlify.
-- Entre em Deploys ou no método que você usa para publicar.
-- Substitua o HTML principal publicado pelo arquivo Oficina_OficinaAI_MCP_1.3.html, mantendo o nome index.html se o site depender desse nome.
-- Publique e abra o site para confirmar que carrega.
+ARQUIVOS
+- index.html: publicar no Netlify como index.html.
+- server.mjs: servidor MCP Cloud para Render.
+- package.json: dependências e comandos.
+- render.yaml: variáveis esperadas no Render.
 
-2) PUBLICAR O SERVIDOR
-- Descompacte este ZIP em um computador.
-- Envie a pasta completa para um repositório Git, mantendo render.yaml na raiz e a pasta oficina-mcp-server.
-- No Render, crie um Blueprint a partir desse repositório e aplique o render.yaml.
-- Aguarde o serviço ficar Live. O Render cria MCP_TOKEN como variável secreta.
-- Copie o domínio HTTPS do serviço. Não publique nem envie o valor de MCP_TOKEN em conversas ou prints.
+VARIÁVEIS DO RENDER
+- MCP_TOKEN: manter o token MCP atual (se ele já tiver sido exposto, trocar por um novo).
+- GITHUB_TOKEN: fine-grained personal access token com acesso somente ao repositório Oficina-de-jogos e permissão Contents: Read and write.
+- GITHUB_REPO: dono/nome-do-repositorio no formato conta/repositorio.
+- GITHUB_BRANCH: main (ajustar se o branch padrão tiver outro nome).
+- GITHUB_PROJECT_PATH: oficina-cloud/project.json (pode manter esse padrão).
 
-3) CONECTAR A OFICINA
-- Na Oficina publicada, abra a área IA Criadora > Servidor MCP da Oficina.
-- Endereço WSS: wss://SEU-DOMINIO/bridge
-- Token da ponte: valor secreto MCP_TOKEN do Render.
-- Toque em Conectar Oficina ao servidor MCP.
-- Abra https://SEU-DOMINIO/health e confirme ok:true e editorConnected:true.
+ENDPOINTS
+- MCP: https://SEU-SERVIDOR/mcp
+- Ponte: wss://SEU-SERVIDOR/bridge
+- Saúde: https://SEU-SERVIDOR/health
+- Sincronização: https://SEU-SERVIDOR/cloud/project (uso interno da Oficina)
 
-4) CONECTAR CLAUDE
-- Adicione um conector MCP remoto no Claude.
-- Endpoint: https://SEU-DOMINIO/mcp
-- Autenticação: Bearer Token, usando o mesmo MCP_TOKEN.
-- O suporte a conectores remotos e a tela de autenticação variam conforme a versão/conta do Claude.
+FERRAMENTAS MCP
+project_summary, list_objects, create_object, create_primitive_3d, create_tree,
+update_object, delete_object, add_quest, add_inventory_item, create_scene,
+set_script, cloud_project_read e cloud_project_replace.
 
-TESTE
-- Primeiro confirme /health.
-- Com a Oficina aberta e conectada, confirme editorConnected:true.
-- No Claude, liste as ferramentas e teste project_summary; depois teste create_tree.
-- A árvore só será criada na cena atualmente aberta se a Oficina permanecer aberta e conectada.
-
-SEGURANÇA E LIMITES
-- Nunca coloque o MCP_TOKEN dentro do HTML, no Git ou em prints.
-- Use apenas HTTPS/WSS em produção.
-- Este servidor oferece ferramentas explícitas (criar/editar objetos, cenas, missões, inventário e scripts); não oferece acesso irrestrito ao aparelho ou ao sistema operacional.
-- A ferramenta set_script grava JavaScript no projeto; use apenas com instruções confiáveis e revise os scripts.
-- A instância gratuita pode hibernar. A Oficina precisa permanecer aberta para receber comandos; Android pode suspender a aba/app em segundo plano.
-- O pacote não publica automaticamente na sua conta Netlify/Render nem reconstrói o APK. Se o APK embute uma cópia local do HTML, ele precisa ser atualizado separadamente.
+LIMITES E CUIDADOS
+- O Claude trabalha sobre a cópia JSON do projeto no GitHub quando o editor está fechado.
+- As alterações aparecem no editor quando ele for aberto e sincronizado novamente.
+- O token GitHub nunca deve ser colocado no HTML, no Netlify ou enviado no chat; ele fica somente nas variáveis secretas do Render.
+- O token MCP é usado no conector Claude e no campo de conexão da Oficina.
+- cloud_project_replace substitui o projeto inteiro; use com cuidado e mantenha backup.
+- Scripts escritos pela IA devem ser revisados antes de executar o jogo.
