@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: oficina-mcp-server
+    runtime: node
+    plan: free
+    rootDir: oficina-mcp-server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HOST
+        value: 0.0.0.0
+      - key: MCP_TOKEN
+        generateValue: true
